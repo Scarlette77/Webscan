@@ -33,7 +33,7 @@ def main() -> int:
     except NotAllowed as exc:
         print(f"Refused: {exc}", file=sys.stderr)
         return 2
-    except ConnectionError as exc:
+    except (ConnectionError, ValueError) as exc:
         print(f"Error: {exc}", file=sys.stderr)
         return 2
 

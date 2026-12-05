@@ -13,10 +13,15 @@ import requests
 from .models import Page
 
 USER_AGENT = "webscan-student-project (learning tool; contact: replace-with-your-email)"
-
+MIN_DELAY_SECONDS = 0.1  # never hammer a server, even if asked to
 
 class Client:
     def __init__(self, delay_seconds: float = 0.3, timeout: int = 10):
+        if delay_seconds < MIN_DELAY_SECONDS:
+            raise ValueError(
+                f"Delay must be at least {MIN_DELAY_SECONDS}s (got {delay_seconds}). "
+                "The delay keeps the scan polite; it cannot be switched off."
+            )
         self.delay_seconds = delay_seconds
         self.timeout = timeout
         self._session = requests.Session()
