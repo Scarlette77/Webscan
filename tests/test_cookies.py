@@ -62,3 +62,13 @@ def test_multiple_cookies_are_all_checked():
     )
     names = {f.title for f in check_cookies(page)}
     assert any("'b'" in n for n in names)
+
+
+def test_each_flag_has_its_own_owasp_category():
+    page = Page(url="http://localhost", status=200, headers={"Set-Cookie": "session=abc"})
+    categories = {f.check_id: f.owasp for f in check_cookies(page)}
+    assert categories == {
+        "cookie-missing-httponly": "A02:2025 Security Misconfiguration",
+        "cookie-missing-secure": "A02:2025 Security Misconfiguration",
+        "cookie-missing-samesite": "A01:2025 Broken Access Control",
+    }

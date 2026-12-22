@@ -6,7 +6,7 @@ the project, not something to copy from a 10,000-line list.
 """
 from urllib.parse import urljoin
 
-from ..models import Finding, Page, Severity
+from ..models import OWASP_ACCESS, Finding, Page, Severity
 
 # (path, severity, why it matters)
 WORDLIST = [
@@ -52,6 +52,7 @@ def check_exposed_paths(base_url: str, fetch) -> list[Finding]:
                 evidence=f"GET {url} returned 200 with {len(page.body)} bytes -- {why}.",
                 fix=f"Block {path} at the web server, or move it outside the web root.",
                 url=url,
+                owasp=OWASP_ACCESS,
             )
         )
     return findings

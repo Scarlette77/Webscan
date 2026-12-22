@@ -5,7 +5,7 @@ which known flaws that exact version has. Low severity on its own, but free to f
 """
 import re
 
-from ..models import Finding, Page, Severity
+from ..models import OWASP_ACCESS, Finding, Page, Severity
 
 BANNER_HEADERS = ["Server", "X-Powered-By", "X-AspNet-Version", "X-Generator"]
 HAS_VERSION = re.compile(r"\d+\.\d+|/\d+")
@@ -24,6 +24,7 @@ def check_info_disclosure(page: Page) -> list[Finding]:
                     evidence=f"{name}: {value}",
                     fix=f"Remove or shorten the {name} header in your server config.",
                     url=page.url,
+                    owasp=OWASP_ACCESS,
                 )
             )
     return findings

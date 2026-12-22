@@ -57,3 +57,10 @@ def test_csp_missing_is_medium():
     findings = check_security_headers(Page(url="http://localhost", status=200, headers={}))
     csp = next(f for f in findings if f.check_id == "missing-content-security-policy")
     assert csp.severity == Severity.MEDIUM
+
+
+def test_every_header_finding_has_the_owasp_category():
+    page = Page(url="https://localhost", status=200, headers={}, is_https=True)
+    findings = check_security_headers(page)
+    assert len(findings) == 5
+    assert all(f.owasp == "A02:2025 Security Misconfiguration" for f in findings)

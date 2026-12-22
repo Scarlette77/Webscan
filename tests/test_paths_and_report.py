@@ -18,6 +18,7 @@ def test_exposed_env_file_is_found():
     assert len(findings) == 1
     assert findings[0].severity == Severity.HIGH
     assert ".env" in findings[0].title
+    assert findings[0].owasp == "A01:2025 Broken Access Control"
 
 
 def test_nothing_found_when_everything_is_404():

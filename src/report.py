@@ -27,6 +27,8 @@ def to_console(findings: list[Finding], target: str, colour: bool = True) -> str
         if colour:
             tag = f"{COLOURS[f.severity]}{tag}{RESET}"
         lines += [f"\n{tag} {f.title}", f"    where: {f.url}", f"    saw:   {f.evidence}", f"    fix:   {f.fix}"]
+        if f.owasp:
+            lines.append(f"    owasp: {f.owasp}")
 
     summary = ", ".join(f"{n} {sev}" for sev, n in counts(findings).items() if n)
     lines += ["", "=" * 60, f"{len(findings)} findings ({summary})"]

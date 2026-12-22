@@ -12,6 +12,7 @@ def test_full_version_is_flagged():
     assert len(findings) == 1
     assert findings[0].severity == Severity.LOW
     assert "nginx/1.25.3" in findings[0].evidence
+    assert findings[0].owasp == "A01:2025 Broken Access Control"
 
 
 def test_major_version_after_slash_is_flagged():

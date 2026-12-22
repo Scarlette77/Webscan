@@ -4,7 +4,7 @@ Each header is a browser instruction. Missing ones are not bugs by themselves --
 they remove a layer of defence that would have limited the damage of a bug
 elsewhere. That nuance matters: report them as weaknesses, not as "hacked".
 """
-from ..models import Finding, Page, Severity
+from ..models import OWASP_CONFIG, Finding, Page, Severity
 
 # (header, severity if missing, what it does, how to fix)
 EXPECTED = [
@@ -46,6 +46,7 @@ def check_security_headers(page: Page) -> list[Finding]:
                     evidence=f"The response had no {name} header. This header {purpose}.",
                     fix=fix,
                     url=page.url,
+                    owasp=OWASP_CONFIG,
                 )
             )
 
@@ -65,6 +66,7 @@ def check_security_headers(page: Page) -> list[Finding]:
                 ),
                 fix="Add 'frame-ancestors' to your CSP, or send X-Frame-Options: DENY.",
                 url=page.url,
+                owasp=OWASP_CONFIG,
             )
         )
 
@@ -81,6 +83,7 @@ def check_security_headers(page: Page) -> list[Finding]:
                 ),
                 fix="Add: Strict-Transport-Security: max-age=31536000; includeSubDomains",
                 url=page.url,
+                owasp=OWASP_CONFIG,
             )
         )
 

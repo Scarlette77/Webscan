@@ -54,3 +54,10 @@ class Finding:
     evidence: str      # what we actually saw, so a reader can verify it
     fix: str           # what a developer should do
     url: str = ""
+    owasp: str = ""    # OWASP Top 10 category, e.g. "Security Misconfiguration"
+
+
+
+# OWASP Top 10 (2025 edition) categories our findings fall under.
+OWASP_ACCESS = "A01:2025 Broken Access Control"
+OWASP_CONFIG = "A02:2025 Security Misconfiguration"

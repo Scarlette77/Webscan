@@ -5,17 +5,16 @@ A session cookie is the thing an attacker most wants. Three flags protect it:
   Secure    -- it is never sent over plain HTTP
   SameSite  -- it is not sent on requests started by other sites (CSRF defence)
 """
-from ..models import Finding, Page, Severity
+from ..models import OWASP_ACCESS, OWASP_CONFIG, Finding, Page, Severity
 
 FLAGS = [
     ("httponly", Severity.HIGH, "JavaScript can read this cookie, so any XSS bug could steal it",
-     "Add the HttpOnly flag."),
+     "Add the HttpOnly flag.", OWASP_CONFIG),
     ("secure", Severity.MEDIUM, "the cookie can be sent over plain HTTP, where it can be read in transit",
-     "Add the Secure flag (and serve the site over HTTPS)."),
+     "Add the Secure flag (and serve the site over HTTPS).", OWASP_CONFIG),
     ("samesite", Severity.MEDIUM, "the cookie is sent on cross-site requests, which enables CSRF",
-     "Add SameSite=Lax (or Strict if the app allows it)."),
+     "Add SameSite=Lax (or Strict if the app allows it).", OWASP_ACCESS),
 ]
-
 
 # Words that usually mean "this cookie keeps someone logged in".
 # A guess based on the name only: a site could call its login cookie anything.
@@ -42,7 +41,7 @@ def check_cookies(page: Page) -> list[Finding]:
         name, attrs = parse_cookie(raw)
         if not name:
             continue
-        for flag, severity, why, fix in FLAGS:
+        for flag, severity, why, fix, owasp in FLAGS:
             if flag not in attrs:
                 adjusted = severity
                 # Stealing a non-login cookie does not let anyone log in, so drop one level.
@@ -59,6 +58,7 @@ def check_cookies(page: Page) -> list[Finding]:
                         evidence=f"Set-Cookie: {raw[:120]} -- {why}.",
                         fix=fix,
                         url=page.url,
+                        owasp=owasp,
                     )
                 )
     return findings
