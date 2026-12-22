@@ -33,6 +33,31 @@ def test_unreachable_target_does_not_crash_the_check():
     assert check_exposed_paths("http://localhost:8000", lambda url: None) == []
 
 
+HOME_PAGE = "<html>Welcome to the juice shop</html>"
+
+
+def soft_404_fetch(real_files: dict):
+    """A site like Juice Shop: every unknown address returns the home page with 200."""
+    def fetch(url: str):
+        for path, body in real_files.items():
+            if url.endswith(path):
+                return Page(url=url, status=200, headers={}, body=body)
+        return Page(url=url, status=200, headers={}, body=HOME_PAGE)
+    return fetch
+
+
+def test_soft_404_site_is_not_flagged():
+    """No false positives: the home page served for every address is not 7 exposed files."""
+    assert check_exposed_paths("http://localhost:3000", soft_404_fetch({})) == []
+
+
+def test_real_file_is_still_found_on_soft_404_site():
+    """True positive: a real .env differs from the catch-all page, so it is still reported."""
+    fetch = soft_404_fetch({"/.env": "DB_PASSWORD=hunter2"})
+    findings = check_exposed_paths("http://localhost:3000", fetch)
+    assert [f.title for f in findings] == ["/.env is publicly reachable"]
+
+
 def _finding(sev):
     return Finding(check_id="x", severity=sev, title="t", evidence="e", fix="f", url="u")
 

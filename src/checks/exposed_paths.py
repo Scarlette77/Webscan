@@ -19,6 +19,10 @@ WORDLIST = [
     ("/.DS_Store", Severity.LOW, "reveals file and folder names from the developer's machine"),
 ]
 
+# An address no real site has. If it returns 200, the site answers EVERY address
+# with a page (a "soft 404"), so a 200 on its own proves nothing.
+SOFT_404_PROBE = "/webscan-soft-404-probe-7f3a9c"
+
 
 def check_exposed_paths(base_url: str, fetch) -> list[Finding]:
     """`fetch` is a function taking a url and returning a Page or None.
@@ -27,10 +31,18 @@ def check_exposed_paths(base_url: str, fetch) -> list[Finding]:
     a network: tests pass a fake fetch function.
     """
     findings = []
+
+    # Ask for a made-up address first and remember what a "not found" looks like here.
+    probe = fetch(urljoin(base_url, SOFT_404_PROBE))
+    catch_all_body = probe.body if (probe is not None and probe.status == 200) else None
+
     for path, severity, why in WORDLIST:
         url = urljoin(base_url, path)
         page = fetch(url)
         if page is None or page.status != 200 or not page.body.strip():
+            continue
+        # Identical to the made-up address: it is the site's catch-all page, not the file.
+        if page.body == catch_all_body:
             continue
         findings.append(
             Finding(
